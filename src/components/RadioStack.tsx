@@ -10,9 +10,9 @@ export interface RadioStackProps {
   defaultNav?: RadioFrequency;
   /** Starting ADF frequencies when `adf` is not controlled. */
   defaultAdf?: RadioFrequency;
-  /** Called when the NAV standby frequency is entered or the frequencies are swapped. */
+  /** Called when the NAV standby frequency is entered, the frequencies are swapped or CLR is pressed. */
   onNavChange?: (next: RadioFrequency) => void;
-  /** Called when the ADF standby frequency is entered or the frequencies are swapped. */
+  /** Called when the ADF standby frequency is entered, the frequencies are swapped or CLR is pressed. */
   onAdfChange?: (next: RadioFrequency) => void;
   /** Identifier of the station received on the active NAV frequency, e.g. `"KNA"`. Shown under the NAV label. */
   navIdent?: string;
@@ -180,7 +180,8 @@ const SCREWS: CSSProperties[] = [
 
 /**
  * An interactive navigation radio: NAV and ADF receivers with an active frequency, an editable standby
- * frequency and a transfer button each, plus a DME distance readout.
+ * frequency and a transfer button each, plus a DME distance readout. The CLR button above the transfer
+ * buttons clears every NAV and ADF frequency.
  * Unlike the instruments it is an HTML control, not an SVG dial.
  */
 export function RadioStack({
@@ -245,7 +246,20 @@ export function RadioStack({
 
         <span />
         <span style={heading}>ACTIVE</span>
-        <span />
+        {/* CLR sits in the otherwise empty heading cell above the transfer buttons, so the panel keeps its size. */}
+        <button
+          type="button"
+          onClick={() => {
+            changeNav({});
+            changeAdf({});
+          }}
+          aria-label="Clear NAV and ADF frequencies"
+          title="Clear frequencies"
+          data-testid="radio-stack-clear"
+          style={{ boxSizing: 'border-box', width: '100%', height: '1.25em', padding: 0, margin: 0, border: '0.08em solid #555', borderRadius: '0.3em', background: '#3a3a3a', color: '#ddd', font: 'inherit', fontSize: '0.62em', fontWeight: 'bold', letterSpacing: '0.06em', lineHeight: 1, cursor: 'pointer' }}
+        >
+          CLR
+        </button>
         <span style={heading}>STBY</span>
 
         <Receiver name="NAV" unit="MHz" value={nav ?? innerNav} ident={navIdent} color={color} format={formatNav} parse={parseNav} onChange={changeNav} />

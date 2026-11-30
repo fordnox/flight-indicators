@@ -267,7 +267,7 @@ A navigation radio stack: NAV and ADF receivers, each with an active and a stand
 
 ### `<RadioStack />`
 
-An interactive radio, for when the user tunes the frequencies themselves. Unlike the instruments it is an HTML control rather than an SVG dial: a faceplate with NAV and ADF receivers, each with an active display, an editable standby display and a transfer button, plus a DME readout. Type a frequency in a STBY box and press Enter to tune it (the old active frequency drops to standby), or leave the box to keep it in standby and press ⇄ later. Text that is not a tunable frequency (NAV 108.00–117.95 MHz, ADF 190–1750 kHz) is rejected.
+An interactive radio, for when the user tunes the frequencies themselves. Unlike the instruments it is an HTML control rather than an SVG dial: a faceplate with NAV and ADF receivers, each with an active display, an editable standby display and a transfer button, plus a DME readout. Type a frequency in a STBY box and press Enter to tune it (the old active frequency drops to standby), or leave the box to keep it in standby and press ⇄ later. Text that is not a tunable frequency (NAV 108.00–117.95 MHz, ADF 190–1750 kHz) is rejected. The small CLR button above the transfer buttons clears every NAV and ADF frequency.
 
 ```tsx
 const [nav, setNav] = useState({ active: 113.4 });
@@ -282,8 +282,8 @@ const [adf, setAdf] = useState({});
 | `adf`          | `{ active?: number; standby?: number }` |                 | ADF frequencies in kHz. Pass it to control the component.       |
 | `defaultNav`   | `{ active?: number; standby?: number }` |                 | Starting NAV frequencies when `nav` is left out and the component keeps its own state. |
 | `defaultAdf`   | `{ active?: number; standby?: number }` |                 | Starting ADF frequencies when `adf` is left out.                |
-| `onNavChange`  | `(next) => void`                        |                 | Called when the NAV standby is entered or the frequencies are swapped. |
-| `onAdfChange`  | `(next) => void`                        |                 | Called when the ADF standby is entered or the frequencies are swapped. |
+| `onNavChange`  | `(next) => void`                        |                 | Called when the NAV standby is entered, the frequencies are swapped or CLR is pressed. |
+| `onAdfChange`  | `(next) => void`                        |                 | Called when the ADF standby is entered, the frequencies are swapped or CLR is pressed. |
 | `navIdent`     | `string`                                |                 | Identifier of the station being received, shown under the NAV label. |
 | `adfIdent`     | `string`                                |                 | Identifier of the station being received, shown under the ADF label. |
 | `dme`          | `number`                                |                 | DME distance in nautical miles.                                 |
