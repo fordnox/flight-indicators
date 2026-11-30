@@ -413,6 +413,19 @@ describe('RadioStack', () => {
     expect(standby('adf').value).toBe('250');
   });
 
+  it('clears every NAV and ADF frequency with CLR', () => {
+    const onNavChange = vi.fn();
+    const onAdfChange = vi.fn();
+    render(<RadioStack defaultNav={{ active: 116.8, standby: 110.5 }} defaultAdf={{ active: 250, standby: 362.5 }} onNavChange={onNavChange} onAdfChange={onAdfChange} />);
+    fireEvent.click(screen.getByLabelText('Clear NAV and ADF frequencies'));
+    expect(onNavChange).toHaveBeenLastCalledWith({});
+    expect(onAdfChange).toHaveBeenLastCalledWith({});
+    expect(text('radio-stack-nav-active')).toBe('---.--');
+    expect(standby('nav').value).toBe('');
+    expect(text('radio-stack-adf-active')).toBe('---');
+    expect(standby('adf').value).toBe('');
+  });
+
   it('rejects text that is not a frequency', () => {
     const onNavChange = vi.fn();
     render(<RadioStack defaultNav={{ active: 116.8, standby: 110.5 }} onNavChange={onNavChange} />);
