@@ -210,6 +210,22 @@ const PANELS: Array<{ title: string; keys: Key[]; render: (s: State, u: TempUnit
     render: (s) => <RadioStack width="100%" style={{ maxWidth: 300, margin: 'auto 0' }} defaultNav={{ active: 116.8, standby: 110.5 }} defaultAdf={{ active: 250, standby: 362.5 }} navIdent="KLO" dme={s.dme} />,
   },
   {
+    title: 'Radio stack with NAV2',
+    keys: ['dme'],
+    render: (s) => (
+      <RadioStack
+        width="100%"
+        style={{ maxWidth: 300, margin: 'auto 0' }}
+        defaultNav={{ active: 116.8, standby: 110.5 }}
+        defaultNav2={{ active: 113.4, standby: 112.1 }}
+        defaultAdf={{ active: 250, standby: 362.5 }}
+        navIdent="KLO"
+        nav2Ident="KNA"
+        dme={s.dme}
+      />
+    ),
+  },
+  {
     title: 'Fuel',
     keys: ['fuelL', 'fuelR'],
     render: (s) => <FuelIndicator size={SIZE} capacity={100} tanks={[{ name: 'Left', quantity: s.fuelL }, { name: 'Right', quantity: s.fuelR }]} />,

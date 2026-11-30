@@ -426,6 +426,79 @@ describe('RadioStack', () => {
     expect(standby('adf').value).toBe('');
   });
 
+  it('has a single NAV row and no NAV2 by default', () => {
+    render(<RadioStack defaultNav={{ active: 116.8 }} />);
+    expect(screen.queryByTestId('radio-stack-nav2-active')).toBeNull();
+    expect(screen.queryByTestId('radio-stack-nav1-active')).toBeNull();
+    expect(text('radio-stack-nav-active')).toBe('116.80');
+    expect(screen.getByLabelText('Swap NAV active and standby')).toBeTruthy();
+    expect(screen.getByLabelText('Clear NAV and ADF frequencies')).toBeTruthy();
+  });
+
+  it('shows a NAV2 row and labels the rows NAV1 and NAV2 when nav2 is passed', () => {
+    const { container } = render(<RadioStack nav={{ active: 116.8 }} nav2={{ active: 113.4, standby: 110.5 }} navIdent="KLO" nav2Ident="KNA" dme={8.42} />);
+    expect(screen.queryByTestId('radio-stack-nav-active')).toBeNull();
+    expect(text('radio-stack-nav1-active')).toBe('116.80');
+    expect(text('radio-stack-nav2-active')).toBe('113.40');
+    expect(standby('nav2').value).toBe('110.50');
+    expect(text('radio-stack-nav1-ident')).toBe('KLO');
+    expect(text('radio-stack-nav2-ident')).toBe('KNA');
+    expect(text('radio-stack-dme')).toBe('8.4');
+    expect(screen.getByLabelText('Swap NAV2 active and standby')).toBeTruthy();
+    expect(screen.getByLabelText('NAV2 standby frequency (MHz)')).toBeTruthy();
+    const rows = [...container.querySelectorAll('[aria-label$=" active frequency"]')].map((el) => el.getAttribute('aria-label'));
+    expect(rows).toEqual(['NAV1 active frequency', 'NAV2 active frequency', 'ADF active frequency']);
+  });
+
+  it('calls onNav2Change when NAV2 is tuned with Enter or swapped', () => {
+    const onNavChange = vi.fn();
+    const onNav2Change = vi.fn();
+    render(<RadioStack nav={{ active: 116.8 }} onNavChange={onNavChange} nav2={{ active: 113.4 }} onNav2Change={onNav2Change} />);
+    type('nav2', '110.5');
+    fireEvent.keyDown(standby('nav2'), { key: 'Enter' });
+    expect(onNav2Change).toHaveBeenLastCalledWith({ active: 110.5, standby: 113.4 });
+    fireEvent.click(screen.getByLabelText('Swap NAV2 active and standby'));
+    expect(onNav2Change).toHaveBeenLastCalledWith({ active: undefined, standby: 113.4 });
+    expect(onNavChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps its own NAV2 state with defaultNav2', () => {
+    const onNav2Change = vi.fn();
+    render(<RadioStack defaultNav2={{ active: 113.4 }} onNav2Change={onNav2Change} />);
+    type('nav2', '110.5');
+    fireEvent.keyDown(standby('nav2'), { key: 'Enter' });
+    expect(onNav2Change).toHaveBeenLastCalledWith({ active: 110.5, standby: 113.4 });
+    expect(text('radio-stack-nav2-active')).toBe('110.50');
+    expect(standby('nav2').value).toBe('113.40');
+    fireEvent.keyDown(standby('nav2'), { key: 'Escape' });
+    expect(text('radio-stack-nav2-active')).toBe('110.50');
+  });
+
+  it('clears NAV1, NAV2 and ADF with CLR when NAV2 is shown', () => {
+    const onNavChange = vi.fn();
+    const onNav2Change = vi.fn();
+    const onAdfChange = vi.fn();
+    render(
+      <RadioStack
+        defaultNav={{ active: 116.8, standby: 110.5 }}
+        defaultNav2={{ active: 113.4, standby: 112.1 }}
+        defaultAdf={{ active: 250, standby: 362.5 }}
+        onNavChange={onNavChange}
+        onNav2Change={onNav2Change}
+        onAdfChange={onAdfChange}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText('Clear NAV1, NAV2 and ADF frequencies'));
+    expect(onNavChange).toHaveBeenLastCalledWith({});
+    expect(onNav2Change).toHaveBeenLastCalledWith({});
+    expect(onAdfChange).toHaveBeenLastCalledWith({});
+    for (const key of ['nav1', 'nav2']) {
+      expect(text(`radio-stack-${key}-active`)).toBe('---.--');
+      expect(standby(key).value).toBe('');
+    }
+    expect(text('radio-stack-adf-active')).toBe('---');
+  });
+
   it('rejects text that is not a frequency', () => {
     const onNavChange = vi.fn();
     render(<RadioStack defaultNav={{ active: 116.8, standby: 110.5 }} onNavChange={onNavChange} />);
